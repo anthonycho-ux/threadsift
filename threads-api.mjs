@@ -4,11 +4,14 @@
 // Usage:
 //   node threads-api.mjs user-insights
 //   node threads-api.mjs media [--since unix] [--limit n] [--with-metrics]
+//   node threads-api.mjs sync [--all] [--with-metrics]
+//   node threads-api.mjs stats
 //   node threads-api.mjs refresh
 // Never prints the token.
 
 import fs from 'node:fs';
 import path from 'node:path';
+import { openDb, upsertPost, getLatestTs, getStats, resolveDbPath } from './db.mjs';
 
 const CANDIDATE_ENV_PATHS = [
   path.resolve(process.cwd(), '.env'),
@@ -119,7 +122,71 @@ async function main() {
     return;
   }
 
-  console.error('unknown command. use: user-insights | media | refresh');
+  if (cmd === 'stats') {
+    const db = openDb();
+    const out = getStats(db);
+    out.db_path = resolveDbPath();
+    console.log(JSON.stringify(out, null, 1));
+    return;
+  }
+
+  if (cmd === 'sync') {
+    const t0 = Date.now();
+    const all = rest.includes('--all');
+    const withMetrics = rest.includes('--with-metrics');
+    const db = openDb();
+    const latestTs = all ? 0 : getLatestTs(db);
+    const sinceParam = all
+      ? ''
+      : `&since=${latestTs > 0 ? Math.max(0, latestTs - 60) : Math.floor(Date.now() / 1000) - 30 * 86400}`;
+
+    let nextUrl = `${BASE}/me/threads?fields=id,text,media_type,timestamp,permalink,is_reply&limit=100${sinceParam}&access_token=${env.THREADS_ACCESS_TOKEN}`;
+    let fetched = 0;
+    let pages = 0;
+    const nowUnix = Math.floor(Date.now() / 1000);
+
+    while (nextUrl) {
+      pages++;
+      const r = await fetch(nextUrl);
+      const j = await r.json();
+      if (!r.ok) throw new Error(`API ${r.status}: ${JSON.stringify(j.error?.message || j).slice(0, 200)}`);
+      const posts = j.data || [];
+      for (const p of posts) {
+        fetched++;
+        const row = {
+          id: p.id,
+          timestamp: p.timestamp,
+          media_type: p.media_type,
+          is_reply: p.is_reply,
+          text: p.text || '',
+          permalink: p.permalink || '',
+        };
+        if (withMetrics && !p.is_reply && p.media_type !== 'REPOST_FACADE') {
+          try {
+            const mi = await api(`/${p.id}/insights?metric=views,likes,replies,reposts,quotes,shares`, env.THREADS_ACCESS_TOKEN);
+            for (const m of mi.data || []) row[m.name] = m.values?.[0]?.value ?? m.total_value?.value ?? 0;
+            row.metrics_updated_at = nowUnix;
+          } catch {
+            // Skip fresh/unavailable post metrics without failing sync
+          }
+        }
+        upsertPost(db, row);
+      }
+      nextUrl = j.paging?.next || null;
+    }
+
+    const total = db.prepare('SELECT COUNT(*) AS c FROM posts').get().c;
+    console.log(JSON.stringify({
+      mode: all ? 'full_backfill' : (latestTs > 0 ? 'incremental' : 'initial_30d'),
+      pages,
+      fetched,
+      db_total: total,
+      elapsed_ms: Date.now() - t0,
+    }, null, 1));
+    return;
+  }
+
+  console.error('unknown command. use: user-insights | media | sync | stats | refresh');
   process.exit(1);
 }
 
