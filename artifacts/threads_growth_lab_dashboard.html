@@ -1,0 +1,142 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Threads Growth Lab — Control Room</title>
+<style>
+  :root {
+    --bg: #111111;
+    --panel: #1a1a1a;
+    --border: #333333;
+    --text: #eeeeee;
+    --muted: #888888;
+    --accent: #0095f6;
+    --green: #00c853;
+    --red: #ff1744;
+  }
+  body { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif; background: var(--bg); color: var(--text); margin: 0; padding: 24px; }
+  .header { margin-bottom: 32px; border-bottom: 1px solid var(--border); padding-bottom: 16px; }
+  .header h1 { margin: 0; font-size: 24px; font-weight: 600; letter-spacing: -0.5px; }
+  .header p { color: var(--muted); margin: 8px 0 0 0; font-size: 14px; }
+  
+  .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 16px; margin-bottom: 32px; }
+  .card { background: var(--panel); border: 1px solid var(--border); border-radius: 12px; padding: 20px; }
+  .card h3 { margin: 0 0 8px 0; font-size: 12px; text-transform: uppercase; letter-spacing: 1px; color: var(--muted); font-weight: 600; }
+  .card .value { font-size: 32px; font-weight: 700; margin: 0; line-height: 1; }
+  .card .delta { font-size: 13px; margin-top: 8px; font-weight: 500; }
+  .delta.up { color: var(--green); }
+  .delta.down { color: var(--red); }
+  
+  .section { margin-bottom: 32px; }
+  .section h2 { font-size: 18px; margin: 0 0 16px 0; border-left: 3px solid var(--accent); padding-left: 12px; }
+  
+  table { width: 100%; border-collapse: collapse; background: var(--panel); border-radius: 12px; overflow: hidden; border: 1px solid var(--border); }
+  th, td { padding: 14px 16px; text-align: left; border-bottom: 1px solid var(--border); font-size: 14px; }
+  th { background: #222; font-weight: 600; color: var(--muted); font-size: 12px; text-transform: uppercase; letter-spacing: 0.5px; }
+  tr:last-child td { border-bottom: none; }
+  .post-title { max-width: 400px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; color: var(--muted); }
+  
+  .experiment-box { background: var(--panel); border: 1px solid var(--border); border-radius: 12px; padding: 20px; margin-bottom: 16px; }
+  .experiment-box h4 { margin: 0 0 8px 0; font-size: 16px; color: var(--accent); }
+  .experiment-box p { margin: 4px 0; font-size: 14px; color: #ccc; line-height: 1.5; }
+  .badge { display: inline-block; padding: 2px 8px; border-radius: 4px; font-size: 11px; font-weight: 600; background: #333; color: #fff; margin-right: 8px; }
+  .badge.scale { background: rgba(0,200,83,0.2); color: var(--green); }
+  .badge.kill { background: rgba(255,23,68,0.2); color: var(--red); }
+</style>
+</head>
+<body>
+
+<div class="header">
+  <h1>Threads Growth Lab</h1>
+  <p>Invisible API made visible. Weekly experiment control room for @focusrefresh.</p>
+</div>
+
+<div class="grid">
+  <div class="card">
+    <h3>Net Followers (30d)</h3>
+    <div class="value">+383</div>
+    <div class="delta up">▲ +14 vs baseline</div>
+  </div>
+  <div class="card">
+    <h3>Total Views (30d)</h3>
+    <div class="value">742.7K</div>
+    <div class="delta down">▼ -2.3% (normal fluctuation)</div>
+  </div>
+  <div class="card">
+    <h3>Conv. / 1k Viewers</h3>
+    <div class="value">1.06</div>
+    <div class="delta up">▲ +6.0% efficiency</div>
+  </div>
+  <div class="card">
+    <h3>API Status</h3>
+    <div class="value" style="color:var(--green)">LIVE</div>
+    <div class="delta" style="color:var(--muted)">Self-refreshing token</div>
+  </div>
+</div>
+
+<div class="section">
+  <h2>Active Decisions (SCALE / KILL)</h2>
+  <div class="experiment-box">
+    <h4><span class="badge scale">SCALE</span> AI Privacy & Credential Sandbox Warning</h4>
+    <p><strong>Evidence:</strong> 1,633 views, 2.7% engagement. Best owned format.</p>
+    <p><strong>Action:</strong> Anchor conversion series.</p>
+  </div>
+  <div class="experiment-box">
+    <h4><span class="badge scale">SCALE</span> Grounded Technical Build + Operator Telemetry</h4>
+    <p><strong>Evidence:</strong> 1,680 views, 1.7% engagement. Shows concrete pipelines.</p>
+    <p><strong>Action:</strong> Keep documenting real builds.</p>
+  </div>
+  <div class="experiment-box">
+    <h4><span class="badge kill">KILL</span> Bare borrowed media / zero-context reposts</h4>
+    <p><strong>Evidence:</strong> 0% engagement rate. Pure vanity impressions.</p>
+    <p><strong>Action:</strong> Stop immediately.</p>
+  </div>
+</div>
+
+<div class="section">
+  <h2>Current Experiments</h2>
+  <table>
+    <thead>
+      <tr>
+        <th>Experiment</th>
+        <th>Hypothesis</th>
+        <th>Success Threshold</th>
+        <th>Status</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td><strong>E1</strong> The Credential & Token Boundary</td>
+        <td class="post-title">Security/sandbox framing converts non-follower Korean tech readers faster than generic AI tips.</td>
+        <td>≥ 2.0% engagement & ≥ 1 reply / 500 views</td>
+        <td>Running</td>
+      </tr>
+      <tr>
+        <td><strong>E2</strong> Korea Prime Morning Window</td>
+        <td class="post-title">MDT morning slot (08:30-09:30) catches KST evening scroll; MDT evening catches KST deep-work morning.</td>
+        <td>Reach cell ≥ 1,500 views; Conv cell ≥ 2 replies</td>
+        <td>Running</td>
+      </tr>
+    </tbody>
+  </table>
+</div>
+
+<div class="section">
+  <h2>Draft Posts (Waiting for Approval)</h2>
+  <div class="experiment-box">
+    <p><strong>Slot:</strong> 18:30 MDT (Conversion)</p>
+    <p style="background:#222; padding:12px; border-radius:8px; font-family:monospace;">새벽 5시에 출근길 지하철에서 에이전트에게 어제 결정한 것 중 잘못된 전제를 물어보는 게 좋다는 생각이 듭니다. 잘못된 방향으로 짠 코드는 에이전트가 10분이면 고치지만, 잘못된 문제 정의를 실행한 코드는 다음 날 다시 처음부터 갈아엎어야 합니다. 오늘 아침 첫 번째 지시문은 무조건 전제를 검증하는 질문으로 시작해 보세요.</p>
+  </div>
+  <div class="experiment-box">
+    <p><strong>Slot:</strong> 19:00 MDT (Conversion)</p>
+    <p style="background:#222; padding:12px; border-radius:8px; font-family:monospace;">요즘 에이전트 쓰는 분들 보면 은행 비밀번호나 주민번호 같은 민감한 정보를 대화창에 그대로 던져 넣는 경우를 봅니다. 에이전트가 뚫렸을 때 탓하기 전에 통제권은 사용자에게 있습니다. 절대 원본 비밀번호를 입력하지 말고, 로컬 샌드박스나 일회용 토큰을 거치는 습관이 필수입니다. 여러분은 비밀번호를 에이전트에게 어떻게 관리하고 계십니까?</p>
+  </div>
+  <div class="experiment-box">
+    <p><strong>Slot:</strong> 08:30 MDT (Reach)</p>
+    <p style="background:#222; padding:12px; border-radius:8px; font-family:monospace;">캐나다 캘거리 에너지 현장에서 흔히 보는 변압기 과부하 징후와 스마트 그리드 데이터 불일치를 로컬 에이전트에 텔레메트리로 물려봤습니다. 진동 센서 주파수와 오일 온도 로그를 3초 만에 교차 분석해서 2주 전 발생한 미세 누유 패턴을 잡아냈습니다. 거창한 슈퍼컴퓨터 없이 현장 노트북 하나로 충분히 돌아갑니다.</p>
+  </div>
+</div>
+
+</body>
+</html>

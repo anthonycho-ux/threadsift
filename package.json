@@ -1,0 +1,25 @@
+{
+  "name": "threadsift",
+  "version": "0.1.0",
+  "description": "Zero-dependency CLI to sift real conversion signals (replies, shares, quotes) from vanity views on Threads.",
+  "type": "module",
+  "bin": {
+    "threadsift": "./threads-api.mjs"
+  },
+  "scripts": {
+    "insights": "node threads-api.mjs user-insights",
+    "media": "node threads-api.mjs media --with-metrics"
+  },
+  "keywords": [
+    "threads",
+    "meta",
+    "analytics",
+    "growth",
+    "cli"
+  ],
+  "author": "Anthony Cho",
+  "license": "MIT",
+  "engines": {
+    "node": ">=18.0.0"
+  }
+}
