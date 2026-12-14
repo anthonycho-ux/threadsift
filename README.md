@@ -2,17 +2,17 @@
 
 Zero-dependency Node.js CLI to sift real conversion signals (`replies`, `shares`, `quotes`) from vanity views on Meta Threads.
 
-Most creators and founders optimize for impressions and end up with high monthly views and almost zero follower or customer conversion. `threadsift` pulls clean per-post metrics directly from the official Threads Graph API so you can test hooks fast, kill weak topics early, and double down on what actually drives replies and leads.
+Look at the numbers honestly. Views are cheap. You can pull 700,000 views a month and still walk away with empty pockets if nobody replies, shares, or sticks around. `threadsift` talks straight to the official Threads Graph API so you can stop chasing applause, test hooks with real skin in the game, and cut losing topics before they cost you an afternoon.
 
 ![threadsift workflow](assets/threadsift-workflow.svg)
 
 ---
 
-## Practical Use Cases
+## How You Actually Use It
 
-### 1. The Content Kill-Gate (Validate Before You Write Long-Form)
+### 1. The Content Kill-Gate (Never Write Long-Form on a Hunch)
 
-Writing a full blog post or recording a YouTube walkthrough takes hours. Instead of guessing what your audience cares about, run a 48-hour hook test on Threads first.
+Spending three hours on a blog post or recording a YouTube walkthrough before checking if anyone cares is amateur work. Put three short lines on the table first, wait 48 hours, and let the numbers call it.
 
 ```mermaid
 flowchart TD
@@ -23,22 +23,22 @@ flowchart TD
     D -- "No (0% signal)" --> F["Kill Topic — Save 3 Hours"]
 ```
 
-- **Why it works:** Testing 3 short posts costs almost nothing. Only topics with proven `replies` and `shares` earn long-form production time.
+- **The rule:** Testing three short hooks costs you ten minutes. Only the one that draws `replies` and `shares` earns a full article or video. Everything else gets folded on the spot.
 
 ---
 
-### 2. Separate "Reach Engines" from "Conversion Topics"
+### 2. Separate "Noise" from "Money Topics"
 
-Raw `views` often mislead you. Broad hot takes or news commentary can pull thousands of views while generating zero replies or profile visits. Specific, practical breakdowns pull fewer views but trigger high reply and share density.
+Raw `views` lie to your face. Broad takes and news commentary bring a crowd that watches and leaves. Specific breakdowns bring fewer eyeballs, but the right people actually stop, reply, and pass them along.
 
 ```mermaid
 flowchart LR
     V["All Posts (30 Days)"] --> S["threadsift media --limit 30 --with-metrics"]
-    S --> R["High Views / Low Replies -> Reach Only"]
-    S --> C["Solid Views / High Replies + Shares -> Conversion Topic"]
+    S --> R["High Views / Low Replies -> Crowd Noise"]
+    S --> C["Solid Views / High Replies + Shares -> Real Leverage"]
 ```
 
-Use `threadsift` with `jq` to rank your last 30 days by **replies + shares + quotes** instead of views:
+Rank your last 30 days by **replies + shares + quotes** instead of empty impressions:
 
 ```bash
 threadsift media --limit 30 --with-metrics \
@@ -47,35 +47,35 @@ threadsift media --limit 30 --with-metrics \
 
 ---
 
-### 3. API Triage + Browser Follow-Up (B2B Lead Radar)
+### 3. API Triage + Browser Follow-Up (Lead Radar)
 
-Reading every comment thread manually does not scale. Pair `threadsift` with your browser workflow:
+Scrolling every comment thread by hand is how you burn a morning for nothing. Split the work cleanly:
 
-1. Run `threadsift media --limit 20 --with-metrics` to surface the **top 3 posts by reply count** in under a second.
-2. Open only those 3 permalinks in your browser to inspect who is asking questions, sharing pain points, or asking how to set up a workflow for their business.
+1. Run `threadsift media --limit 20 --with-metrics` and grab the **top 3 posts by reply count** in one second.
+2. Open only those 3 links in your browser and read who is asking real questions about their business, workflow, or setup.
 
 ---
 
-## Features
+## What Is Inside
 
-- **Zero dependencies:** Pure Node.js (`>=18`) using native `fetch`.
-- **Account-level insights (`user-insights`):** Daily `views`, `replies`, `reposts`, plus total `likes`, `quotes`, and `followers_count`.
-- **Per-post signal metrics (`media --with-metrics`):** Pulls recent posts and fetches `views`, `likes`, `replies`, `reposts`, `quotes`, and `shares` for each owned post (automatically skipping `REPOST_FACADE` and reply rows).
-- **Auto token refresh (`refresh`):** Automatically refreshes 60-day Threads long-lived tokens when fewer than 14 days remain and writes the updated token back to your `.env` file (never prints tokens).
+- **Zero dependencies:** Pure Node.js (`>=18`) using native `fetch`. Nothing to break.
+- **Account-level pulse (`user-insights`):** Daily `views`, `replies`, `reposts`, plus total `likes`, `quotes`, and `followers_count`.
+- **Per-post signal check (`media --with-metrics`):** Pulls your recent posts and fetches `views`, `likes`, `replies`, `reposts`, `quotes`, and `shares` for each owned post (automatically skips `REPOST_FACADE` and reply rows).
+- **Auto token refresh (`refresh`):** Refreshes 60-day Threads long-lived tokens automatically when fewer than 14 days remain and writes the new token back to your `.env` file (never prints secrets).
 
 ---
 
 ## Setup
 
 1. Create a Meta App with the **Threads API** product enabled (`threads_basic`, `threads_manage_insights`).
-2. Put your long-lived token in `.env` in the current directory (or export `THREADS_ACCESS_TOKEN` in your environment):
+2. Put your long-lived token in `.env` in the current directory (or export `THREADS_ACCESS_TOKEN` in your shell):
 
 ```env
 THREADS_ACCESS_TOKEN=your_long_lived_token_here
 THREADS_TOKEN_EXPIRES_AT=1799999999
 ```
 
-*(It also checks `~/.hermes/.env` as a fallback if no local `.env` or environment variable is set.)*
+*(Falls back to `~/.hermes/.env` if no local `.env` or environment variable is set.)*
 
 ---
 
