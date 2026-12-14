@@ -1,3 +1,5 @@
+**English** | [한국어](README.ko.md)
+
 # threadsift
 
 Zero-dependency Node.js CLI to sift real conversion signals (`replies`, `shares`, `quotes`) from vanity views on Meta Threads.
