@@ -2,75 +2,72 @@
 
 # threadsift
 
-의존성 0개 순수 Node.js CLI — Meta Threads의 허수 조회수(`views`) 속에서 진짜 전환 신호(`replies`, `shares`, `quotes`)만 체로 걸러냅니다.
+**고객이 진짜 원하는 걸 감으로 찍지 마세요. 조회수 허수 말고, 실제 문의와 공유가 붙는 글만 골라냅니다.**
 
-숫자부터 똑바로 보죠. 조회수는 쌉니다. 한 달에 70만 뷰가 나와도 답글이나 공유 없이 구경만 하다 가면 빈손입니다. `threadsift`는 공식 Threads Graph API에 직접 붙어서 헛된 박수 대신 실제 반응을 측정하고, 안 될 주제는 시작 전에 미리 접어버릴 수 있게 만들어 줍니다.
+사업을 해보면 조회수는 얼마든지 속일 수 있다는 걸 금방 압니다. 어떤 글은 1만 명이 봤는데 문의가 0건이고, 어떤 글은 800명만 봤는데 실제 상담 3건이 들어옵니다.
+
+`threadsift`는 Meta Threads 계정에서 **답글(replies), 공유(shares), 인용(quotes)**처럼 진짜 고객 반응만 뽑아주는 간단한 도구입니다. 개발을 모르셔도 상관없습니다. 이 페이지 링크를 직원이나 AI 비서에게 던져주고 그대로 실행해 달라고 하시면 됩니다.
 
 ![threadsift workflow](assets/threadsift-workflow.svg)
 
 ---
 
-## 실전 활용법 3가지
+## 사장님들이 이걸 쓰는 이유 3가지
 
-### 1. 콘텐츠 Kill-Gate (감으로 3시간 날리지 마세요)
+### 1. 돈과 시간 쓰기 전에, 48시간 만에 시장 반응부터 확인
 
-누가 볼지도 모르는데 블로그 본편에 3시간, 유튜브 녹화에 2시간씩 태우는 건 하수나 하는 짓입니다. 먼저 3~4줄짜리 훅 3개만 판에 던져놓고, 48시간 뒤 숫자가 말하게 하세요.
+블로그 글 하나 쓰는 데 3시간, 영상 찍는 데 반나절, 랜딩 페이지 만드는 데 며칠씩 쓰고 나서 아무 반응 없으면 그게 제일 아깝습니다. 순서를 거꾸로 잡으세요.
 
 ```mermaid
 flowchart TD
-    A["짧은 훅 아이디어 3개 (각 3~4줄)"] --> B["Threads에 먼저 투하"]
-    B --> C["48시간 뒤 실행: threadsift media --with-metrics"]
-    C --> D{"replies + shares 반응?"}
-    D -- "터짐 (승자)" --> E["블로그 본편 + 유튜브 데모 제작"]
-    D -- "반응 0% (탈락)" --> F["즉시 폐기 — 3시간 세이브"]
+    A["짧은 아이디어 3개 (각 3~4줄)"] --> B["Threads에 먼저 올리기"]
+    B --> C["48시간 뒤 threadsift로 반응 확인"]
+    C --> D{"답글이나 공유가 붙었나?"}
+    D -- "예 (먹히는 주제)" --> E["블로그·유튜브·영업 제안서로 확장"]
+    D -- "아니오 (무반응)" --> F["미련 없이 접기 — 시간·비용 세이브"]
 ```
 
-- **원칙:** 짧은 글 3개 테스트하는 데는 10분도 안 걸립니다. 실제로 `replies`와 `shares`가 붙은 1개만 본편으로 키우고, 나머지는 미련 없이 접습니다.
+- **원칙:** 짧은 글 3개 올리는 데는 10분이면 됩니다. 실제로 답글과 공유가 붙은 주제 1개만 키우고, 나머지는 시작 전에 접어버립니다.
 
 ---
 
-### 2. “구경꾼 글” vs “돈 되는 글” 가르기
+### 2. “구경꾼”과 “잠재고객”을 숫자로 가르기
 
-`views` 숫자는 눈속임을 잘합니다. 가벼운 이슈나 뉴스 코멘트는 조회수만 크게 터지고 사람은 안 남습니다. 반면 실무에 꽂히는 글은 조회수가 중간이라도 답글과 공유가 붙습니다.
+조회수는 그냥 지나가는 발걸음입니다. 반면 **답글과 공유는 관심의 증거**입니다. *"이거 어떻게 하는 거예요?"*, *"우리 가게에도 적용되나요?"* 같은 질문이 달리는 글 하나가, 말없이 스쳐 가는 1만 뷰짜리 글 열 개보다 사업에 훨씬 돈이 됩니다.
 
 ```mermaid
 flowchart LR
-    V["최근 30일 포스트"] --> S["threadsift media --limit 30 --with-metrics"]
-    S --> R["조회수만 높고 답글 없음 -> 구경꾼 소음"]
-    S --> C["답글 + 공유 밀도 높음 -> 진짜 전환 자산"]
-```
-
-조회수 순위가 아니라 **replies + shares + quotes** 합산 상위 5개만 바로 뽑으려면 이렇게 돌리면 됩니다:
-
-```bash
-threadsift media --limit 30 --with-metrics \
-  | jq -r 'sort_by(-((.replies // 0) + (.shares // 0) + (.quotes // 0))) | .[:5] | .[] | "\(.views // 0) views | \(.replies // 0) replies | \(.shares // 0) shares | \(.permalink)"'
+    V["최근 30일 올린 글 전체"] --> S["threadsift로 답글 + 공유 순 정렬"]
+    S --> R["조회수만 높고 답글 0개 -> 구경거리"]
+    S --> C["답글 + 공유가 몰리는 글 -> 진짜 고객 수요"]
 ```
 
 ---
 
-### 3. API 선별 + 브라우저 잠재고객 채굴 (B2B 리드 레이더)
+### 3. 매일 아침 댓글창 뒤지느라 1시간 날리지 마세요
 
-모든 글의 댓글창을 손으로 뒤지고 있으면 오전이 다 날아갑니다. 일을 두 단계로 쪼개세요.
-
-1. `threadsift media --limit 20 --with-metrics`를 돌려 **답글(`replies`) 상위 3개 포스트**만 1초 만에 추려냅니다.
-2. 그 3개 링크만 브라우저로 열어서, 실제로 사업·업무 자동화·세팅 고민을 묻는 사람만 확인합니다.
+예전 글까지 일일이 눌러보며 누가 질문했는지 찾을 필요가 없습니다. `threadsift`가 1초 만에 **답글이 가장 많이 달린 상위 3개 글**만 추려줍니다. 사장님은 딱 그 3개 링크만 열어서 질문한 고객만 챙기시면 됩니다.
 
 ---
 
-## 주요 기능
+## 코딩을 몰라도 쓰는 법
 
-- **의존성 0개:** 순수 Node.js(`>=18`) 기본 `fetch`만 사용합니다. 설치하다 꼬일 게 없습니다.
-- **계정 전체 맥박 확인 (`user-insights`):** 일별 `views`, `replies`, `reposts` 추이와 누적 `likes`, `quotes`, `followers_count` 조회.
-- **포스트별 신호 추출 (`media --with-metrics`):** 최근 원글의 `views`, `likes`, `replies`, `reposts`, `quotes`, `shares` 수집 (`REPOST_FACADE` 및 답글 행 자동 제외).
-- **토큰 자동 갱신 (`refresh`):** 60일짜리 Threads 토큰 만료가 14일 미만으로 남으면 실행 시 자동으로 새 토큰을 받아 `.env`에 저장합니다 (토큰 값 출력 안 함).
+직접 명령어를 치실 필요 없습니다. 이 저장소 주소를 복사해서 쓰시는 AI 비서(Claude, ChatGPT, Hermes 등)나 담당 개발자에게 이렇게 시키면 됩니다.
+
+> *"내 Threads 토큰으로 `threadsift` 세팅하고, 최근 30일 글 중에서 답글이랑 공유가 제일 많이 붙은 상위 5개 뽑아서 보여줘."*
 
 ---
 
-## 설치 및 설정
+## 기술 설정 (개발자 · AI 비서 참고용)
 
-1. Meta 개발자 앱에서 **Threads API**를 활성화합니다 (`threads_basic`, `threads_manage_insights`).
-2. 현재 폴더의 `.env` 파일(또는 환경변수 `THREADS_ACCESS_TOKEN`)에 토큰을 넣습니다:
+- **외부 패키지 0개:** 순수 Node.js(`>=18`) 기본 `fetch`만 사용합니다.
+- **계정 전체 지표 (`user-insights`):** 일별 조회수, 답글, 리포스트 추이 및 누적 좋아요, 인용, 팔로워 수 조회.
+- **포스트별 지표 (`media --with-metrics`):** 내 원글 각각의 `views`, `likes`, `replies`, `reposts`, `quotes`, `shares` 수집 (리포스트 및 답글 행 제외).
+- **토큰 자동 갱신 (`refresh`):** 60일짜리 Threads 토큰 만료가 14일 미만이면 자동 갱신.
+
+### 1. Threads API 토큰 넣기
+
+Meta 개발자 앱에서 **Threads API**(`threads_basic`, `threads_manage_insights`)를 켜고, `.env` 파일(또는 환경변수 `THREADS_ACCESS_TOKEN`)에 저장합니다:
 
 ```env
 THREADS_ACCESS_TOKEN=your_long_lived_token_here
@@ -79,48 +76,21 @@ THREADS_TOKEN_EXPIRES_AT=1799999999
 
 *(로컬 `.env`나 환경변수가 없으면 `~/.hermes/.env`를 fallback으로 읽습니다.)*
 
----
-
-## 사용법
-
-Node로 바로 실행하거나 `npm link`로 전역 등록해서 쓸 수 있습니다:
+### 2. 실행 명령어
 
 ```bash
-# 계정 전체 일별 조회수 및 팔로워 수
+# 계정 일별 조회수 및 팔로워 수 확인
 node threads-api.mjs user-insights
 
-# 최근 30개 포스트의 조회수·답글·공유·인용 지표
+# 최근 30개 포스트의 조회수·답글·공유·인용 지표 뽑기
 node threads-api.mjs media --limit 30 --with-metrics
 
-# 특정 Unix 타임스탬프 이후 포스트만 조회
-node threads-api.mjs media --since 1733011200 --limit 50 --with-metrics
+# 답글 + 공유 + 인용 합산 상위 5개만 추출 (jq 필요)
+node threads-api.mjs media --limit 30 --with-metrics \
+  | jq -r 'sort_by(-((.replies // 0) + (.shares // 0) + (.quotes // 0))) | .[:5] | .[] | "\(.views // 0) views | \(.replies // 0) replies | \(.shares // 0) shares | \(.permalink)"'
 
-# 60일 토큰 수동 강제 갱신
+# 60일 토큰 수동 갱신
 node threads-api.mjs refresh
-```
-
-`user-insights` 응답 예시:
-
-```json
-{
- "views": {
-  "total": null,
-  "daily": [
-   { "value": 2072, "end": "2026-12-13T08:00:00+0000" },
-   { "value": 3443, "end": "2026-12-14T08:00:00+0000" }
-  ]
- },
- "likes": { "total": 29, "daily": [] },
- "replies": { "total": 8, "daily": [] },
- "followers_count": { "total": 3590, "daily": [] }
-}
-```
-
-`npm link` 연결 시:
-
-```bash
-threadsift user-insights
-threadsift media --limit 20 --with-metrics
 ```
 
 ## 라이선스
