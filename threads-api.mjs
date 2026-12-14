@@ -12,6 +12,7 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import { openDb, upsertPost, getLatestTs, getStats, resolveDbPath } from './db.mjs';
+import { startUiServer } from './ui.mjs';
 
 const CANDIDATE_ENV_PATHS = [
   path.resolve(process.cwd(), '.env'),
@@ -119,6 +120,13 @@ async function main() {
       out.push(row);
     }
     console.log(JSON.stringify(out, null, 1));
+    return;
+  }
+
+  if (cmd === 'ui') {
+    const portArgIdx = rest.indexOf('--port');
+    const port = portArgIdx !== -1 ? Number(rest[portArgIdx + 1]) : undefined;
+    startUiServer(port);
     return;
   }
 
