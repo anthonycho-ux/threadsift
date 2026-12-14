@@ -2,13 +2,27 @@
 
 # threadsift
 
-**Stop guessing what your customers care about. See which posts bring real buyers, not just empty views.**
+**Built to pair with Aside Browser. Find the 3 Threads posts where real buyers are talking, then let Aside handle the browser follow-up.**
 
 If you run a business, social media views can lie to you. A post can get 10,000 views and bring zero inquiries. Another post gets 800 views and lands you three real customer conversations.
 
-`threadsift` is a simple tool that checks your Meta Threads account and pulls out the numbers that actually matter for a business: **replies, shares, and quotes**. You do not need to be technical to use it—just hand this page to your AI assistant or developer and ask them to run it for you.
+`threadsift` pulls the numbers that actually matter—**replies, shares, and quotes**—in one second, and hands the winning post links straight to **Aside Browser** so Aside can open your logged-in Threads session, read the actual comments, check your audience geography on `threads.com/insights`, and help you follow up.
 
 ![threadsift workflow](assets/threadsift-workflow.svg)
+
+---
+
+## How `threadsift` + Aside Browser Work Together
+
+The official Threads API gives you fast numbers, but it cannot see who is replying, check country/age insights, or work inside your logged-in Threads tabs. Aside Browser fills that exact gap:
+
+```mermaid
+flowchart LR
+    A["threadsift (1 Second)"] -->|"Finds top 3 posts by replies & shares"| B["Aside Browser (Logged-In)"]
+    B --> C["Opens those 3 threads & reads real buyer comments"]
+    B --> D["Checks country & age insights on threads.com/insights"]
+    B --> E["Drafts replies or turns winning hook into a blog/offer"]
+```
 
 ---
 
@@ -16,12 +30,12 @@ If you run a business, social media views can lie to you. A post can get 10,000 
 
 ### 1. Test an Idea Before You Spend Time or Money
 
-Most business owners spend hours writing a blog post, filming a video, or building a new service page—only to hear crickets. Flip the order:
+Most business owners spend hours writing a blog post, filming a video, or building a service page—only to hear crickets. Flip the order:
 
 ```mermaid
 flowchart TD
     A["Write 3 Short Ideas (3-4 lines each)"] --> B["Post Them on Threads"]
-    B --> C["Wait 48 Hours & Check with threadsift"]
+    B --> C["Wait 48 Hours & Let Aside Run threadsift"]
     C --> D{"Did real people reply or share?"}
     D -- "Yes (Winner)" --> E["Turn Into a Full Blog, Video, or Sales Offer"]
     D -- "No (Silence)" --> F["Drop It Early — Save Hours of Work"]
@@ -35,30 +49,23 @@ flowchart TD
 
 Views are vanity. Replies and shares are intent. A post that makes people ask *"How does this work?"* or *"Can you do this for my business?"* is worth ten times more than a viral post full of silent scrollers.
 
-```mermaid
-flowchart LR
-    V["Your Last 30 Days of Posts"] --> S["threadsift Sorts by Replies + Shares"]
-    S --> R["High Views / 0 Replies -> Entertainment Only"]
-    S --> C["High Replies + Shares -> Real Customer Demand"]
-```
-
 ---
 
 ### 3. Spend 10 Minutes on Comments, Not All Morning
 
-Instead of scrolling your phone through every old post to see who asked a question, `threadsift` surfaces the **top 3 posts with the most replies** in one second. You open only those three conversations and follow up with real prospects.
+Instead of scrolling your phone through every old post, `threadsift` surfaces the **top 3 posts with the most replies** in one second, and Aside Browser opens only those three conversations for you.
 
 ---
 
-## How to Use It Without Touching Code
+## Copy-Paste Prompt for Aside Browser (Zero Coding)
 
-You do not have to type commands yourself. Copy this repository link and tell your AI assistant (or developer):
+Open **Aside Browser** and paste this directly:
 
-> *"Set up `threadsift` with my Threads token, then show me my top 5 posts from the last 30 days ranked by replies and shares."*
+> *"Use `https://github.com/anthonycho-ux/threadsift` to check my last 30 days on Threads, find the top 3 posts ranked by replies and shares, open those 3 posts in my logged-in Threads session, and tell me who is asking real questions about my business. Also check my country breakdown on threads.com/insights."*
 
 ---
 
-## Technical Setup (For Your Developer or AI Assistant)
+## Technical Setup (For Aside Agent / Developer)
 
 - **Zero dependencies:** Pure Node.js (`>=18`) using native `fetch`.
 - **Account summary (`user-insights`):** Daily views, replies, reposts, plus total likes, quotes, and follower count.
