@@ -125,8 +125,10 @@ async function main() {
 
   if (cmd === 'ui') {
     const portArgIdx = rest.indexOf('--port');
+    const hostArgIdx = rest.indexOf('--host');
     const port = portArgIdx !== -1 ? Number(rest[portArgIdx + 1]) : undefined;
-    startUiServer(port);
+    const host = hostArgIdx !== -1 ? rest[hostArgIdx + 1] : undefined;
+    startUiServer(port, host);
     return;
   }
 

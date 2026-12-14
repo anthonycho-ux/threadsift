@@ -2,6 +2,7 @@ import http from 'node:http';
 import { openDb, getStats, resolveDbPath } from './db.mjs';
 
 const PORT = Number(process.env.THREADSIFT_PORT || 4310);
+const HOST = process.env.THREADSIFT_HOST || '127.0.0.1';
 
 const HTML = `<!doctype html>
 <html lang="en">
@@ -220,7 +221,7 @@ loadPosts();
 </body>
 </html>`;
 
-export function startUiServer(port = PORT) {
+export function startUiServer(port = PORT, host = HOST) {
   const db = openDb();
   const server = http.createServer((req, res) => {
     const u = new URL(req.url, `http://127.0.0.1:${port}`);
@@ -277,8 +278,8 @@ export function startUiServer(port = PORT) {
     res.end('Not found');
   });
 
-  server.listen(port, '127.0.0.1', () => {
-    console.log(`threadsift UI running at http://127.0.0.1:${port}`);
+  server.listen(port, host, () => {
+    console.log(`threadsift UI running at http://${host}:${port}`);
   });
 }
 
