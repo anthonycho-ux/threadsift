@@ -8,3 +8,5 @@ node_modules/
 docs/HANDOFF.md
 state/baseline-*.json
 state/experiment-ledger.json
+artifacts/
+*.bak-*

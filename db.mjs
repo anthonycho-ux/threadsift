@@ -10,6 +10,8 @@ export function openDb(dbPath = resolveDbPath()) {
   fs.mkdirSync(path.dirname(dbPath), { recursive: true });
   const db = new DatabaseSync(dbPath);
   db.exec(`
+    PRAGMA journal_mode = WAL;
+    PRAGMA busy_timeout = 5000;
     CREATE TABLE IF NOT EXISTS posts (
       id TEXT PRIMARY KEY,
       timestamp TEXT NOT NULL,
@@ -28,6 +30,16 @@ export function openDb(dbPath = resolveDbPath()) {
       synced_at INTEGER NOT NULL
     );
     CREATE INDEX IF NOT EXISTS idx_posts_ts ON posts(ts_unix DESC);
+    CREATE TABLE IF NOT EXISTS draft_queue (
+      id INTEGER PRIMARY KEY AUTOINCREMENT,
+      created_at INTEGER NOT NULL,
+      arm TEXT,
+      trend_query TEXT,
+      text TEXT NOT NULL,
+      gate_ok INTEGER NOT NULL DEFAULT 0,
+      status TEXT NOT NULL DEFAULT 'pending',
+      published_id TEXT
+    );
   `);
   return db;
 }
@@ -114,4 +126,31 @@ export function getStats(db) {
   `).all();
 
   return { ...summary, recent_months: monthly, top_signal_posts: topSignal };
+}
+
+export function enqueueDraft(db, { arm = null, trend_query = null, text, gate_ok = false }) {
+  const now = Math.floor(Date.now() / 1000);
+  const res = db.prepare(`
+    INSERT INTO draft_queue (created_at, arm, trend_query, text, gate_ok, status)
+    VALUES (?, ?, ?, ?, ?, 'pending')
+  `).run(now, arm, trend_query, String(text || ''), gate_ok ? 1 : 0);
+  return db.prepare('SELECT * FROM draft_queue WHERE id = ?').get(res.lastInsertRowid);
+}
+
+export function listQueue(db, { limit = 50 } = {}) {
+  return db.prepare('SELECT * FROM draft_queue ORDER BY id DESC LIMIT ?').all(limit);
+}
+
+const ALLOWED_QUEUE_STATUSES = new Set(['pending', 'approved_for_aside', 'rejected']);
+
+export function updateQueueStatus(db, id, status) {
+  if (!ALLOWED_QUEUE_STATUSES.has(status)) {
+    throw new Error(`invalid queue status: ${status}`);
+  }
+  const numId = Number(id);
+  if (!Number.isInteger(numId) || numId <= 0) {
+    throw new Error(`invalid queue id: ${id}`);
+  }
+  db.prepare('UPDATE draft_queue SET status = ? WHERE id = ?').run(status, numId);
+  return db.prepare('SELECT * FROM draft_queue WHERE id = ?').get(numId);
 }
